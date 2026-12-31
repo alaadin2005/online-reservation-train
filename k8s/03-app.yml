@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trainapp
+  namespace: train
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trainapp
+  template:
+    metadata:
+      labels:
+        app: trainapp
+    spec:
+      containers:
+      - name: trainapp
+        image: alaadin2005/train-app:latest
+        env:
+        - name: DB_HOST
+          value: traindb
+        - name: DB_USER
+          value: root
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: train-secret
+              key: db-pass
+        ports:
+        - name: http
+          containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trainapp
+  namespace: train
+spec:
+  type: LoadBalancer
+  selector:
+    app: trainapp
+  ports:
+  - port: 80
+    targetPort: http

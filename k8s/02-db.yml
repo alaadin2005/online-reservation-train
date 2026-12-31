@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: train-db-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: train-manual
+  hostPath:
+    path: /mnt/data/train-mysql
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traindb
+  namespace: train
+spec:
+  clusterIP: None
+  selector:
+    app: traindb
+  ports:
+  - port: 3306
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: traindb
+  namespace: train
+spec:
+  serviceName: traindb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traindb
+  template:
+    metadata:
+      labels:
+        app: traindb
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: worker-node02
+      containers:
+      - name: mysql
+        image: alaadin2005/train-db:latest
+        args: ["--lower-case-table-names=1"]
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: train-secret
+              key: db-pass
+        ports:
+        - containerPort: 3306
+        readinessProbe:
+          exec:
+            command: ["sh", "-c", "mysqladmin ping -h127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\""]
+          initialDelaySeconds: 15
+          periodSeconds: 5
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: train-manual
+      resources:
+        requests:
+          storage: 5Gi
