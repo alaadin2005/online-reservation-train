@@ -7,8 +7,8 @@ String tno = (String) session.getAttribute("tno");
 
 
    Class.forName("com.mysql.jdbc.Driver");
-    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3307/train_reservation",
-            "root", "maan");
+    Connection con = DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/train_reservation?useSSL=false",
+            System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
     Statement st = con.createStatement();
     //ResultSet rs;
   int i =  st.executeUpdate("delete from bookinfo where name = '"+name+"' and class = '"+c1+"'");

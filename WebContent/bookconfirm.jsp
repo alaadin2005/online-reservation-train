@@ -24,8 +24,8 @@ for(j = 1; j <= 6; j++)
     if(n != "" && nosa2 > 0 )
     {
    Class.forName("com.mysql.jdbc.Driver");
-    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3307/train_reservation",
-            "root", "maan");
+    Connection con = DriverManager.getConnection("jdbc:mysql://"+System.getenv("DB_HOST")+":3306/train_reservation?useSSL=false",
+            System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
     Statement st = con.createStatement();
     //ResultSet rs;
     st.executeUpdate("insert into bookinfo(train_no , train_name, source, destination, date, class, name, age, gender, berth, senior, aadhaar) values ('" + tno1 + "','"+ tname1 + "','"+ source1 + "','"+ destination1 + "','"+ date1+ "','"+class1+ "','"+ n + "','" + a + "','" + g + "','" + b + "','" + s + "','" + ad + "')");

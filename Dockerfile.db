@@ -1,2 +1,2 @@
-FROM mysql:8.0
-COPY drugdatabase.sql /docker-entrypoint-initdb.d/
+FROM mysql:5.7
+COPY database.sql /docker-entrypoint-initdb.d/
